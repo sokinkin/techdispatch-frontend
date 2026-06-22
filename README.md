@@ -2,7 +2,7 @@
 
 React + Vite single-page app for **TechDispatch**, a platform for scheduling and
 managing technician visits. This is the web client; it talks to the
-[Spring Boot backend](https://github.com/sokinkin/Tech-Dispatch) over a REST API.
+[Spring Boot backend](https://github.com/sokinkin/techdispatch-backend) over a REST API.
 
 ## Features
 
