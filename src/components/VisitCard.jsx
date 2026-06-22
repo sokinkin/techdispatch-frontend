@@ -1,0 +1,74 @@
+import StatusBadge from "./StatusBadge";
+
+// Left stripe color per status, set as a CSS variable on the card.
+const STRIPE = {
+  SCHEDULED: "#3b82f6",
+  IN_PROGRESS: "#f59e0b",
+  COMPLETED: "#10b981",
+};
+
+// One visit as seen by the technician, with buttons to move it through its
+// lifecycle. onStatusChange(id, newStatus) is called when a button is pressed.
+const VisitCard = ({ visit, onStatusChange }) => {
+  return (
+    <div className="visit-card" style={{ "--stripe": STRIPE[visit.status] || "#6366f1" }}>
+      <div className="d-flex justify-content-between align-items-start mb-1">
+        <div className="visit-time">
+          <i className="bi bi-clock-history text-primary"></i>
+          {visit.date}
+        </div>
+        <StatusBadge status={visit.status} />
+      </div>
+
+      <div className="visit-meta mb-1">
+        <i className="bi bi-person-circle"></i>
+        {visit.customerName}
+        <span className="text-faint">•</span>
+        <i className="bi bi-geo-alt"></i>
+        {visit.locationAddress}
+      </div>
+
+      {visit.description && <p className="mb-2">{visit.description}</p>}
+
+      {visit.jobNames && visit.jobNames.length > 0 && (
+        <p className="small mb-2 cell-muted">
+          <i className="bi bi-tools me-1"></i>
+          <strong>Services:</strong> {visit.jobNames.join(", ")}
+        </p>
+      )}
+
+      {/* Σχόλια / notes panel. Read-only for now: the backend can only update
+          status (there's no "save notes" endpoint yet). */}
+      <div className="notes-box mb-3">
+        <label className="mb-1 d-block">
+          <i className="bi bi-chat-left-text me-1"></i> Σχόλια (notes)
+        </label>
+        <textarea
+          className="form-control"
+          rows="2"
+          defaultValue={visit.notes || ""}
+          placeholder="No notes yet"
+        />
+      </div>
+
+      <div className="d-flex gap-2">
+        <button
+          className="btn btn-sm btn-outline-warning"
+          disabled={visit.status !== "SCHEDULED"}
+          onClick={() => onStatusChange(visit.id, "IN_PROGRESS")}
+        >
+          <i className="bi bi-play-fill me-1"></i> Start
+        </button>
+        <button
+          className="btn btn-sm btn-success"
+          disabled={visit.status === "COMPLETED"}
+          onClick={() => onStatusChange(visit.id, "COMPLETED")}
+        >
+          <i className="bi bi-check-lg me-1"></i> Done
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default VisitCard;
