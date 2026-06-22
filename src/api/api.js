@@ -1,7 +1,10 @@
 // Central place for every call to the Spring Boot backend.
 import { getToken, clearAuth } from "../auth";
 
-const BASE_URL = "http://localhost:8080";
+// Base URL of the Spring Boot backend. Read from an environment variable so the
+// app can point at different backends per environment; falls back to localhost
+// for local development.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
 // Every request goes through here: it attaches the JWT (if we have one) and, on
 // a 401, clears the stored login and bounces the user to /login.

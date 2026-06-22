@@ -34,8 +34,16 @@ npm install
 npm run dev
 ```
 
-The app expects the backend to be running at `http://localhost:8080`
-(configured in `src/api/api.js`).
+The app expects the backend to be running at `http://localhost:8080` by default.
+
+### Configuration
+
+The backend URL is read from the `VITE_API_BASE_URL` environment variable.
+Copy `.env.example` to `.env` to override it (the default works for local dev):
+
+```bash
+cp .env.example .env
+```
 
 ## Available scripts
 
