@@ -31,6 +31,19 @@ function splitDate(raw) {
   return m ? { date: m[1], time: m[2] || "" } : null;
 }
 
+// Today's date as "YYYY-MM-DD" in local time, for the date picker's `min`.
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+// True if the chosen "YYYY-MM-DD" + "HH:mm" is before the current moment.
+function isPast(dateStr, timeStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const [hh, mm] = timeStr.split(":").map(Number);
+  return new Date(y, m - 1, d, hh, mm) < new Date();
+}
+
 // The "+ Νέο" New Visit form, shown as a styled Bootstrap modal.
 //  - customerId: whose locations to offer in the dropdown
 //  - onClose():   close the modal without saving
@@ -121,6 +134,11 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
 
     if (!locationId || !technicianId || !dateValue || !timeValue) {
       setError("Please fill in location, technician, date and an available time.");
+      return;
+    }
+
+    if (isPast(dateValue, timeValue)) {
+      setError("Pick a date and time in the future.");
       return;
     }
 
@@ -224,6 +242,7 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                     <input
                       type="date"
                       className="form-control"
+                      min={todayStr()}
                       value={dateValue}
                       onChange={(e) => setDateValue(e.target.value)}
                     />
