@@ -1091,3 +1091,7 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   gap: 10px;
 }
+/* Inset the pager inside the customer table so it isn't flush to the edges. */
+.table-wrap .pagination-bar {
+  padding: 0 16px 4px;
+}
