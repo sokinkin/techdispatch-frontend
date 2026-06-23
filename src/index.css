@@ -1066,3 +1066,32 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--primary);
   color: #fff;
 }
+
+/* Pagination bar (visit lists) */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.pagination-bar .page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.pagination-bar .page-size select {
+  width: auto;
+  min-width: 4.75rem;
+  padding-right: 2rem;
+}
+.pagination-bar .page-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Inset the pager inside the customer table so it isn't flush to the edges. */
+.table-wrap .pagination-bar {
+  padding: 0 16px 4px;
+}

@@ -24,6 +24,11 @@
     "en": "EN",
     "el": "EL"
   },
+  "pagination": {
+    "perPage": "Per page",
+    "prev": "Previous",
+    "next": "Next"
+  },
   "status": {
     "SCHEDULED": "Scheduled",
     "IN_PROGRESS": "In progress",
