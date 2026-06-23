@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getAuth, clearAuth } from "../auth";
+import LanguagePicker from "./LanguagePicker";
 
 // Reusable left navigation shared by both dashboards.
 //  - title:       role name shown under the brand
@@ -9,6 +11,7 @@ import { getAuth, clearAuth } from "../auth";
 //  - onSelect:    called with a key when an item is clicked
 const Sidebar = ({ title, items, bottomItems = [], activeView, onSelect }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const auth = getAuth();
 
   const logout = () => {
@@ -39,7 +42,7 @@ const Sidebar = ({ title, items, bottomItems = [], activeView, onSelect }) => {
         </div>
       </div>
 
-      <div className="nav-section">Menu</div>
+      <div className="nav-section">{t("common.menu")}</div>
       <nav className="d-flex flex-column gap-1">{items.map(renderItem)}</nav>
 
       <div className="sidebar-bottom">
@@ -60,8 +63,9 @@ const Sidebar = ({ title, items, bottomItems = [], activeView, onSelect }) => {
             style={{ width: "100%", background: "transparent", cursor: "pointer" }}
           >
             <i className="bi bi-box-arrow-right"></i>
-            Αποσύνδεση
+            {t("common.logout")}
           </button>
+          <LanguagePicker />
         </div>
       </div>
     </aside>

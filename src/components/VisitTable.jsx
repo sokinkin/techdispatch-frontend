@@ -1,17 +1,19 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import StatusBadge from "./StatusBadge";
 import { sortVisitsNewestFirst } from "../utils/visits";
 
-// The customer "Λίστα (List)" view: a table of that customer's visits, newest
+// The customer "List" view: a table of that customer's visits, newest
 // first, with an option to hide completed ones.
 const VisitTable = ({ visits }) => {
+  const { t } = useTranslation();
   const [hideCompleted, setHideCompleted] = useState(false);
 
   if (visits.length === 0) {
     return (
       <div className="empty-state">
         <i className="bi bi-calendar-x d-block mb-2"></i>
-        <p className="mb-0">No visits yet for this customer.</p>
+        <p className="mb-0">{t("visitTable.empty")}</p>
       </div>
     );
   }
@@ -25,7 +27,7 @@ const VisitTable = ({ visits }) => {
     <>
       <div className="list-toolbar">
         <span className="cell-muted small">
-          {shown.length} {shown.length === 1 ? "επίσκεψη" : "επισκέψεις"}
+          {t("visitTable.count", { count: shown.length })}
         </span>
         <div className="form-check form-switch m-0">
           <input
@@ -37,7 +39,7 @@ const VisitTable = ({ visits }) => {
             onChange={(e) => setHideCompleted(e.target.checked)}
           />
           <label className="form-check-label small" htmlFor="hideDoneCustomer">
-            Απόκρυψη ολοκληρωμένων{completedCount ? ` (${completedCount})` : ""}
+            {t("visitTable.hideCompleted")}{completedCount ? ` (${completedCount})` : ""}
           </label>
         </div>
       </div>
@@ -45,20 +47,20 @@ const VisitTable = ({ visits }) => {
       {shown.length === 0 ? (
         <div className="empty-state">
           <i className="bi bi-check2-circle d-block mb-2"></i>
-          <p className="mb-0">Όλες οι επισκέψεις είναι ολοκληρωμένες.</p>
+          <p className="mb-0">{t("visitTable.allCompleted")}</p>
         </div>
       ) : (
         <div className="table-wrap">
           <table className="table align-middle">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Technician</th>
-                <th>Location</th>
-                <th>Services</th>
-                <th>Cost</th>
-                <th>Status</th>
+                <th>{t("visitTable.date")}</th>
+                <th>{t("visitTable.description")}</th>
+                <th>{t("visitTable.technician")}</th>
+                <th>{t("visitTable.location")}</th>
+                <th>{t("visitTable.services")}</th>
+                <th>{t("visitTable.cost")}</th>
+                <th>{t("visitTable.status")}</th>
               </tr>
             </thead>
             <tbody>

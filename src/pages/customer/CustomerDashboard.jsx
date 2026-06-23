@@ -15,20 +15,21 @@ import {
   addLocation,
 } from "../../api/api";
 import { getAuth } from "../../auth";
-
-const NAV_ITEMS = [
-  { key: "list", label: "Λίστα", icon: "bi-card-list" },
-  { key: "calendar", label: "Ημερολόγιο", icon: "bi-calendar3" },
-  { key: "statistics", label: "Στατιστικά", icon: "bi-bar-chart-line" },
-  { key: "locations", label: "Τοποθεσίες", icon: "bi-geo-alt" },
-];
-
-// Pinned to the bottom of the sidebar.
-const BOTTOM_NAV = [{ key: "settings", label: "Ρυθμίσεις", icon: "bi-gear" }];
+import { useTranslation } from "react-i18next";
 
 const CustomerDashboard = () => {
+  const { t } = useTranslation();
   const auth = getAuth();
   const customerId = auth?.customerId;
+
+  const NAV_ITEMS = [
+    { key: "list", label: t("nav.list"), icon: "bi-card-list" },
+    { key: "calendar", label: t("nav.calendar"), icon: "bi-calendar3" },
+    { key: "statistics", label: t("nav.statistics"), icon: "bi-bar-chart-line" },
+    { key: "locations", label: t("nav.locations"), icon: "bi-geo-alt" },
+  ];
+  // Pinned to the bottom of the sidebar.
+  const BOTTOM_NAV = [{ key: "settings", label: t("nav.settings"), icon: "bi-gear" }];
 
   const [customer, setCustomer] = useState(null);
   const [visits, setVisits] = useState([]);
@@ -82,7 +83,7 @@ const CustomerDashboard = () => {
   return (
     <div className="layout">
       <Sidebar
-        title="Customer workspace"
+        title={t("workspace.customer")}
         items={NAV_ITEMS}
         bottomItems={BOTTOM_NAV}
         activeView={activeView}
@@ -93,7 +94,7 @@ const CustomerDashboard = () => {
         <header className="topbar">
           <div>
             <h1 className="page-title">{activeLabel}</h1>
-            <p className="page-sub">Customer workspace</p>
+            <p className="page-sub">{t("workspace.customer")}</p>
           </div>
 
           <div className="d-flex align-items-center gap-3">
@@ -110,7 +111,7 @@ const CustomerDashboard = () => {
               disabled={!customerId}
               onClick={() => setShowModal(true)}
             >
-              <i className="bi bi-plus-lg me-1"></i> Νέο
+              <i className="bi bi-plus-lg me-1"></i> {t("common.new")}
             </button>
           </div>
         </header>
@@ -131,12 +132,12 @@ const CustomerDashboard = () => {
             <>
               <SettingsForm
                 key={customer.id}
-                title="Στοιχεία λογαριασμού"
+                title={t("settings.accountDetails")}
                 fields={[
-                  { key: "name", label: "Όνομα" },
-                  { key: "companyName", label: "Εταιρεία" },
-                  { key: "email", label: "Email", type: "email" },
-                  { key: "phoneNumber", label: "Τηλέφωνο" },
+                  { key: "name", label: t("common.name") },
+                  { key: "companyName", label: t("common.company") },
+                  { key: "email", label: t("common.email"), type: "email" },
+                  { key: "phoneNumber", label: t("common.phone") },
                 ]}
                 initial={{
                   name: customer.name || "",

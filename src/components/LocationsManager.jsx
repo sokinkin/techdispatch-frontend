@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 // Shows a customer's locations (in their own box) and a separate box with a
 // small form to add a new one.
 //  - locations: array of LocationDto
 //  - onAdd(values): async; should persist { address, city, description } and resolve
 const LocationsManager = ({ locations, onAdd }) => {
+  const { t } = useTranslation();
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [description, setDescription] = useState("");
@@ -17,7 +19,7 @@ const LocationsManager = ({ locations, onAdd }) => {
     e.preventDefault();
     setError("");
     if (!address.trim()) {
-      setError("Η διεύθυνση είναι υποχρεωτική.");
+      setError(t("locations.errAddressRequired"));
       return;
     }
     setStatus("saving");
@@ -38,11 +40,11 @@ const LocationsManager = ({ locations, onAdd }) => {
       <div className="panel">
         <div className="section-title">
           <i className="bi bi-geo-alt text-primary"></i>
-          Τοποθεσίες
+          {t("locations.title")}
         </div>
 
         {!locations || locations.length === 0 ? (
-          <p className="cell-muted mb-0">Καμία τοποθεσία ακόμα.</p>
+          <p className="cell-muted mb-0">{t("locations.none")}</p>
         ) : (
           <div className="d-flex flex-column gap-2">
             {locations.map((loc) => (
@@ -69,7 +71,7 @@ const LocationsManager = ({ locations, onAdd }) => {
       <div className="panel mt-3">
         <div className="section-title">
           <i className="bi bi-plus-circle text-primary"></i>
-          Νέα τοποθεσία
+          {t("locations.newTitle")}
         </div>
 
         {error && (
@@ -84,7 +86,7 @@ const LocationsManager = ({ locations, onAdd }) => {
             <div className="col-md-7">
               <input
                 className="form-control"
-                placeholder="Διεύθυνση"
+                placeholder={t("locations.address")}
                 value={address}
                 onChange={(e) => { setAddress(e.target.value); reset(); }}
               />
@@ -92,7 +94,7 @@ const LocationsManager = ({ locations, onAdd }) => {
             <div className="col-md-5">
               <input
                 className="form-control"
-                placeholder="Πόλη"
+                placeholder={t("locations.city")}
                 value={city}
                 onChange={(e) => { setCity(e.target.value); reset(); }}
               />
@@ -100,7 +102,7 @@ const LocationsManager = ({ locations, onAdd }) => {
           </div>
           <input
             className="form-control mb-2"
-            placeholder="Περιγραφή (προαιρετικό)"
+            placeholder={t("locations.descriptionOptional")}
             value={description}
             onChange={(e) => { setDescription(e.target.value); reset(); }}
           />
@@ -108,16 +110,16 @@ const LocationsManager = ({ locations, onAdd }) => {
           <div className="d-flex align-items-center gap-3">
             <button type="submit" className="btn btn-primary" disabled={status === "saving"}>
               <i className="bi bi-plus-lg me-1"></i>
-              {status === "saving" ? "Προσθήκη…" : "Προσθήκη"}
+              {status === "saving" ? t("common.adding") : t("common.add")}
             </button>
             {status === "saved" && (
               <span className="text-success fw-semibold">
-                <i className="bi bi-check-circle me-1"></i>Προστέθηκε
+                <i className="bi bi-check-circle me-1"></i>{t("common.added")}
               </span>
             )}
             {status === "error" && (
               <span className="text-danger fw-semibold">
-                <i className="bi bi-exclamation-triangle me-1"></i>Σφάλμα
+                <i className="bi bi-exclamation-triangle me-1"></i>{t("common.error")}
               </span>
             )}
           </div>

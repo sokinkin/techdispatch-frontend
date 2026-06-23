@@ -1,30 +1,33 @@
+import { useTranslation } from "react-i18next";
+
 // Counts the visits by status — pure client-side math over the visits we already
 // loaded. Rendered as a row of gradient-accented stat cards.
 const StatsPanel = ({ visits }) => {
+  const { t } = useTranslation();
   const countByStatus = (status) =>
     visits.filter((v) => v.status === status).length;
 
   const cards = [
     {
-      label: "Total visits",
+      label: t("stats.total"),
       value: visits.length,
       icon: "bi-calendar-check",
       grad: "linear-gradient(135deg, #6366f1, #8b5cf6)",
     },
     {
-      label: "Scheduled",
+      label: t("stats.scheduled"),
       value: countByStatus("SCHEDULED"),
       icon: "bi-calendar-event",
       grad: "linear-gradient(135deg, #3b82f6, #60a5fa)",
     },
     {
-      label: "In progress",
+      label: t("stats.inProgress"),
       value: countByStatus("IN_PROGRESS"),
       icon: "bi-hourglass-split",
       grad: "linear-gradient(135deg, #f59e0b, #fbbf24)",
     },
     {
-      label: "Completed",
+      label: t("stats.completed"),
       value: countByStatus("COMPLETED"),
       icon: "bi-check2-circle",
       grad: "linear-gradient(135deg, #10b981, #34d399)",

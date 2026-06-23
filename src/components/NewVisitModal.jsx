@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   getLocationsByCustomer,
   getTechnicians,
@@ -44,11 +45,12 @@ function isPast(dateStr, timeStr) {
   return new Date(y, m - 1, d, hh, mm) < new Date();
 }
 
-// The "+ Νέο" New Visit form, shown as a styled Bootstrap modal.
+// The "New Visit" form, shown as a styled Bootstrap modal.
 //  - customerId: whose locations to offer in the dropdown
 //  - onClose():   close the modal without saving
 //  - onCreated(): called after a successful create, so the parent can refresh
 const NewVisitModal = ({ customerId, onClose, onCreated }) => {
+  const { t } = useTranslation();
   const [locations, setLocations] = useState([]);
   const [technicians, setTechnicians] = useState([]);
   const [availability, setAvailability] = useState([]); // selected technician's slots
@@ -75,10 +77,11 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
         setLocations(locs);
         setTechnicians(techs);
       } catch (e) {
-        setError("Could not load locations/technicians: " + e.message);
+        setError(t("newVisit.errLoad", { msg: e.message }));
       }
     };
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customerId]);
 
   // Load the selected technician's availability + existing visits (so we can
@@ -135,17 +138,17 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
     setError("");
 
     if (!locationId || !technicianId || !dateValue || !timeValue) {
-      setError("Please fill in location, technician, date and an available time.");
+      setError(t("newVisit.errFill"));
       return;
     }
 
     if (isPast(dateValue, timeValue)) {
-      setError("Pick a date and time in the future.");
+      setError(t("newVisit.errPast"));
       return;
     }
 
     if (cost !== "" && Number(cost) < 0) {
-      setError("Cost can't be negative.");
+      setError(t("newVisit.errNegativeCost"));
       return;
     }
 
@@ -164,7 +167,7 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
       onCreated();
       onClose();
     } catch (e) {
-      setError("Could not create visit: " + e.message);
+      setError(t("newVisit.errCreate", { msg: e.message }));
       setSaving(false);
     }
   };
@@ -176,12 +179,14 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
       daySlots.length === 0 ? (
         <span className="text-danger">
           <i className="bi bi-exclamation-circle me-1"></i>
-          Ο τεχνικός δεν είναι διαθέσιμος αυτή την ημέρα.
+          {t("newVisit.notAvailableThatDay")}
         </span>
       ) : (
         <span className="text-muted">
           <i className="bi bi-clock me-1"></i>
-          Διαθέσιμος: {daySlots.map((s) => `${s.startTime}–${s.endTime}`).join(", ")}
+          {t("newVisit.available", {
+            ranges: daySlots.map((s) => `${s.startTime}–${s.endTime}`).join(", "),
+          })}
         </span>
       );
   }
@@ -197,7 +202,7 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
               <div className="modal-header">
                 <h5 className="modal-title">
                   <i className="bi bi-calendar-plus me-2"></i>
-                  New Visit
+                  {t("newVisit.title")}
                 </h5>
                 <button type="button" className="btn-close" onClick={onClose}></button>
               </div>
@@ -212,13 +217,13 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
 
                 <div className="row g-3 mb-3">
                   <div className="col-md-6">
-                    <div className="field-label">Location</div>
+                    <div className="field-label">{t("newVisit.location")}</div>
                     <select
                       className="form-select"
                       value={locationId}
                       onChange={(e) => setLocationId(e.target.value)}
                     >
-                      <option value="">— choose —</option>
+                      <option value="">{t("newVisit.choose")}</option>
                       {locations.map((loc) => (
                         <option key={loc.id} value={loc.id}>
                           {loc.address}
@@ -229,13 +234,13 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                   </div>
 
                   <div className="col-md-6">
-                    <div className="field-label">Technician</div>
+                    <div className="field-label">{t("newVisit.technician")}</div>
                     <select
                       className="form-select"
                       value={technicianId}
                       onChange={(e) => setTechnicianId(e.target.value)}
                     >
-                      <option value="">— choose —</option>
+                      <option value="">{t("newVisit.choose")}</option>
                       {technicians.map((tech) => (
                         <option key={tech.id} value={tech.id}>
                           {tech.firstName} {tech.lastName}
@@ -247,7 +252,7 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
 
                 <div className="row g-3 mb-3">
                   <div className="col-md-6">
-                    <div className="field-label">Date</div>
+                    <div className="field-label">{t("newVisit.date")}</div>
                     <input
                       type="date"
                       className="form-control"
@@ -257,7 +262,7 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                     />
                   </div>
                   <div className="col-md-6">
-                    <div className="field-label">Time</div>
+                    <div className="field-label">{t("newVisit.time")}</div>
                     <select
                       className="form-select"
                       value={timeValue}
@@ -266,17 +271,17 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                     >
                       <option value="">
                         {!readyForTime
-                          ? "— pick technician & date —"
+                          ? t("newVisit.pickTechDate")
                           : timeOptions.length === 0
-                          ? "— not available —"
-                          : "— time —"}
+                          ? t("newVisit.notAvailable")
+                          : t("newVisit.timePlaceholder")}
                       </option>
-                      {timeOptions.map((t) => {
-                        const taken = bookedTimes.has(t);
+                      {timeOptions.map((time) => {
+                        const taken = bookedTimes.has(time);
                         return (
-                          <option key={t} value={t} disabled={taken}>
-                            {t}
-                            {taken ? " — κρατημένο" : ""}
+                          <option key={time} value={time} disabled={taken}>
+                            {time}
+                            {taken ? ` — ${t("newVisit.booked")}` : ""}
                           </option>
                         );
                       })}
@@ -286,11 +291,11 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                 </div>
 
                 <div className="mb-3">
-                  <div className="field-label">Description</div>
+                  <div className="field-label">{t("newVisit.description")}</div>
                   <textarea
                     className="form-control"
                     rows="2"
-                    placeholder="What needs to be done?"
+                    placeholder={t("newVisit.descriptionPlaceholder")}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   />
@@ -298,16 +303,16 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
 
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <div className="field-label">Services</div>
+                    <div className="field-label">{t("newVisit.services")}</div>
                     <input
                       className="form-control"
-                      placeholder="e.g. AC repair, wiring"
+                      placeholder={t("newVisit.servicesPlaceholder")}
                       value={services}
                       onChange={(e) => setServices(e.target.value)}
                     />
                   </div>
                   <div className="col-md-6">
-                    <div className="field-label">Cost (€)</div>
+                    <div className="field-label">{t("newVisit.cost")}</div>
                     <input
                       type="number"
                       min="0"
@@ -323,10 +328,10 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-ghost" onClick={onClose}>
-                  Cancel
+                  {t("newVisit.cancel")}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
-                  {saving ? "Creating…" : "Create visit"}
+                  {saving ? t("newVisit.saving") : t("newVisit.save")}
                 </button>
               </div>
             </form>

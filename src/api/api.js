@@ -1,5 +1,6 @@
 // Central place for every call to the Spring Boot backend.
 import { getToken, clearAuth } from "../auth";
+import i18n from "../i18n/i18n";
 
 // Base URL of the Spring Boot backend. Read from an environment variable so the
 // app can point at different backends per environment; falls back to localhost
@@ -20,7 +21,7 @@ async function request(path, options = {}) {
     if (!window.location.pathname.startsWith("/login")) {
       window.location.href = "/login";
     }
-    throw new Error("Η σύνδεση έληξε. Συνδέσου ξανά.");
+    throw new Error(i18n.t("session.expired"));
   }
   return response;
 }
@@ -47,7 +48,7 @@ function send(path, method, body) {
 export async function login(email, password) {
   const response = await send("/auth/login", "POST", { email, password });
   if (!response.ok) {
-    if (response.status === 401) throw new Error("Λάθος email ή κωδικός.");
+    if (response.status === 401) throw new Error(i18n.t("session.wrongCredentials"));
     throw new Error(`Login failed with status ${response.status}`);
   }
   return response.json();
@@ -56,8 +57,8 @@ export async function login(email, password) {
 export async function register(payload) {
   const response = await send("/auth/register", "POST", payload);
   if (!response.ok) {
-    if (response.status === 409) throw new Error("Υπάρχει ήδη λογαριασμός με αυτό το email.");
-    if (response.status === 400) throw new Error("Συμπλήρωσε όλα τα απαραίτητα πεδία.");
+    if (response.status === 409) throw new Error(i18n.t("session.emailTaken"));
+    if (response.status === 400) throw new Error(i18n.t("session.fillRequired"));
     throw new Error(`Register failed with status ${response.status}`);
   }
   return response.json();
@@ -67,9 +68,9 @@ export async function register(payload) {
 export async function changePassword(oldPassword, newPassword) {
   const response = await send("/account/password", "PUT", { oldPassword, newPassword });
   if (!response.ok) {
-    if (response.status === 403) throw new Error("Ο τρέχων κωδικός είναι λάθος.");
+    if (response.status === 403) throw new Error(i18n.t("session.currentPassWrong"));
     if (response.status === 400)
-      throw new Error("Ο νέος κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.");
+      throw new Error(i18n.t("session.passMinLength"));
     throw new Error(`Change password failed with status ${response.status}`);
   }
 }
@@ -125,7 +126,7 @@ export async function addAvailability(technicianId, data) {
   const response = await send(`/availability/for-technician?technicianId=${technicianId}`, "POST", data);
   if (!response.ok) {
     if (response.status === 400)
-      throw new Error("Οι ώρες πρέπει να είναι μεταξύ 08:00 και 20:00, με την έναρξη πριν τη λήξη.");
+      throw new Error(i18n.t("session.availabilityHours"));
     throw new Error(`Adding availability failed with status ${response.status}`);
   }
   return response.json();
@@ -135,7 +136,7 @@ export async function deleteAvailability(id) {
   const response = await send(`/availability?id=${id}`, "DELETE");
   if (!response.ok) {
     if (response.status === 409)
-      throw new Error("Δεν διαγράφεται: υπάρχουν προγραμματισμένες επισκέψεις αυτές τις ώρες.");
+      throw new Error(i18n.t("session.availabilityInUse"));
     throw new Error(`Deleting availability failed with status ${response.status}`);
   }
 }
@@ -145,7 +146,7 @@ export async function deleteAvailability(id) {
 export async function rescheduleVisit(id, date) {
   const response = await send(`/visit/reschedule?id=${id}&date=${encodeURIComponent(date)}`, "PUT");
   if (!response.ok) {
-    if (response.status === 409) throw new Error("Ο τεχνικός έχει ήδη επίσκεψη αυτή την ώρα.");
+    if (response.status === 409) throw new Error(i18n.t("session.techBusy"));
     throw new Error(`Rescheduling visit failed with status ${response.status}`);
   }
   return response.json();
@@ -156,7 +157,7 @@ export async function rescheduleVisit(id, date) {
 export async function createVisit(visit) {
   const response = await send("/visit", "POST", visit);
   if (!response.ok) {
-    if (response.status === 409) throw new Error("Ο τεχνικός έχει ήδη επίσκεψη αυτή την ώρα.");
+    if (response.status === 409) throw new Error(i18n.t("session.techBusy"));
     throw new Error(`Creating visit failed with status ${response.status}`);
   }
   return response.json();
