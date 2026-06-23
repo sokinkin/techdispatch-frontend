@@ -1083,6 +1083,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 .pagination-bar .page-size select {
   width: auto;
+  min-width: 4.75rem;
+  padding-right: 2rem;
 }
 .pagination-bar .page-nav {
   display: flex;
