@@ -7,9 +7,22 @@ const STRIPE = {
   COMPLETED: "#10b981",
 };
 
+// True if a stored visit date ("YYYY-MM-DD HH:mm") falls on the current local day.
+function isToday(rawDate) {
+  if (!rawDate) return false;
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+  return String(rawDate).slice(0, 10) === today;
+}
+
 // One visit as seen by the technician, with buttons to move it through its
 // lifecycle. onStatusChange(id, newStatus) is called when a button is pressed.
 const VisitCard = ({ visit, onStatusChange }) => {
+  // A visit can only be started on the day it is scheduled for.
+  const canStart = visit.status === "SCHEDULED" && isToday(visit.date);
+
   return (
     <div className="visit-card" style={{ "--stripe": STRIPE[visit.status] || "#6366f1" }}>
       <div className="d-flex justify-content-between align-items-start mb-1">
@@ -54,7 +67,12 @@ const VisitCard = ({ visit, onStatusChange }) => {
       <div className="d-flex gap-2">
         <button
           className="btn btn-sm btn-outline-warning"
-          disabled={visit.status !== "SCHEDULED"}
+          disabled={!canStart}
+          title={
+            visit.status === "SCHEDULED" && !isToday(visit.date)
+              ? "A visit can only be started on the day it is scheduled."
+              : undefined
+          }
           onClick={() => onStatusChange(visit.id, "IN_PROGRESS")}
         >
           <i className="bi bi-play-fill me-1"></i> Start
