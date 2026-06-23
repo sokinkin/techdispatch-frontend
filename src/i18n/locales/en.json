@@ -1,0 +1,204 @@
+{
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "add": "Add",
+    "adding": "Adding…",
+    "added": "Added",
+    "delete": "Delete",
+    "error": "Error",
+    "saveError": "Save failed",
+    "logout": "Log out",
+    "email": "Email",
+    "name": "Name",
+    "company": "Company",
+    "phone": "Phone",
+    "new": "New",
+    "menu": "Menu",
+    "dash": "—"
+  },
+  "language": {
+    "label": "Language",
+    "en": "EN",
+    "el": "EL"
+  },
+  "status": {
+    "SCHEDULED": "Scheduled",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed"
+  },
+  "session": {
+    "expired": "Your session has expired. Please sign in again.",
+    "wrongCredentials": "Wrong email or password.",
+    "emailTaken": "An account with this email already exists.",
+    "fillRequired": "Fill in all required fields.",
+    "currentPassWrong": "The current password is wrong.",
+    "passMinLength": "The new password must be at least 6 characters.",
+    "availabilityHours": "Hours must be between 08:00 and 20:00, with the start before the end.",
+    "availabilityInUse": "Can't delete: there are visits scheduled during these hours.",
+    "techBusy": "The technician already has a visit at that time."
+  },
+  "login": {
+    "welcome": "Welcome",
+    "subtitle": "Sign in to your account",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "noAccount": "Don't have an account?",
+    "register": "Register"
+  },
+  "register": {
+    "title": "Create account",
+    "subtitle": "Choose your role and get started",
+    "customer": "Customer",
+    "technician": "Technician",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "companyOptional": "Company (optional)",
+    "creating": "Creating…",
+    "create": "Create account",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "errEmailPassRequired": "Email and password are required.",
+    "errNameRequired": "Enter your name.",
+    "errFullNameRequired": "Enter first and last name."
+  },
+  "nav": {
+    "list": "List",
+    "calendar": "Calendar",
+    "statistics": "Statistics",
+    "locations": "Locations",
+    "availability": "Availability",
+    "customers": "My customers",
+    "settings": "Settings"
+  },
+  "workspace": {
+    "customer": "Customer workspace",
+    "technician": "Technician workspace"
+  },
+  "settings": {
+    "accountDetails": "Account details"
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "change": "Change password",
+    "changing": "Changing…",
+    "changed": "Password changed",
+    "errFill": "Fill in the current and new password.",
+    "errMinLength": "The new password must be at least 6 characters.",
+    "errMismatch": "The new passwords don't match."
+  },
+  "visitTable": {
+    "date": "Date",
+    "description": "Description",
+    "technician": "Technician",
+    "location": "Location",
+    "services": "Services",
+    "cost": "Cost",
+    "status": "Status",
+    "empty": "No visits yet for this customer.",
+    "allCompleted": "All visits are completed.",
+    "hideCompleted": "Hide completed",
+    "count_one": "{{count}} visit",
+    "count_other": "{{count}} visits"
+  },
+  "visitCard": {
+    "assignedVisits": "Assigned visits",
+    "services": "Services",
+    "cost": "Cost",
+    "notes": "Notes",
+    "noNotes": "No notes yet",
+    "start": "Start",
+    "done": "Done",
+    "startNotToday": "A visit can only be started on the day it is scheduled.",
+    "noVisits": "No visits assigned. Enjoy the quiet!",
+    "allCompleted": "All visits are completed.",
+    "hideCompleted": "Hide completed"
+  },
+  "customers": {
+    "title": "My customers",
+    "none": "No customers yet."
+  },
+  "newVisit": {
+    "title": "New Visit",
+    "location": "Location",
+    "technician": "Technician",
+    "choose": "— choose —",
+    "date": "Date",
+    "time": "Time",
+    "pickTechDate": "— technician & date —",
+    "notAvailable": "— not available —",
+    "timePlaceholder": "— time —",
+    "booked": "booked",
+    "description": "Description",
+    "descriptionPlaceholder": "What needs to be done?",
+    "services": "Services",
+    "servicesPlaceholder": "e.g. AC repair, wiring",
+    "cost": "Cost (€)",
+    "cancel": "Cancel",
+    "save": "Create visit",
+    "saving": "Creating…",
+    "errFill": "Please fill in location, technician, date and an available time.",
+    "errPast": "Pick a date and time in the future.",
+    "errNegativeCost": "Cost can't be negative.",
+    "errCreate": "Could not create visit: {{msg}}",
+    "errLoad": "Could not load locations/technicians: {{msg}}",
+    "notAvailableThatDay": "The technician is not available on this day.",
+    "available": "Available: {{ranges}}"
+  },
+  "locations": {
+    "title": "Locations",
+    "none": "No locations yet.",
+    "newTitle": "New location",
+    "address": "Address",
+    "city": "City",
+    "descriptionOptional": "Description (optional)",
+    "errAddressRequired": "Address is required."
+  },
+  "availability": {
+    "title": "Working hours",
+    "none": "No availability set yet.",
+    "newTitle": "New slot",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "errFill": "Fill in a start and end time.",
+    "errOrder": "The start time must be before the end time."
+  },
+  "stats": {
+    "total": "Total visits",
+    "scheduled": "Scheduled",
+    "inProgress": "In progress",
+    "completed": "Completed"
+  },
+  "calendar": {
+    "month": "Month",
+    "week": "Week",
+    "today": "Today",
+    "allDay": "All-day",
+    "more": "+{{count}} more",
+    "visit": "Visit",
+    "dragWeek": "Drag to another day/time",
+    "dragMonth": "Drag a visit to another day",
+    "unrecognized": "{{count}} with an unrecognized date",
+    "pickDay": "Pick a day.",
+    "noVisitsDay": "No visits on this day.",
+    "rescheduleFailed": "The visit could not be moved.",
+    "visit_one": "{{count}} visit",
+    "visit_other": "{{count}} visits",
+    "dow": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  },
+  "days": {
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday",
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday"
+  }
+}

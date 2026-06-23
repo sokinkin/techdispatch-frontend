@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { login as apiLogin } from "../api/api";
 import { setAuth, homePathFor } from "../auth";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -33,8 +35,8 @@ const Login = () => {
           </div>
           <span style={{ fontWeight: 800, fontSize: "1.15rem" }}>TechDispatch</span>
         </div>
-        <h1 className="auth-title">Καλώς ήρθες</h1>
-        <p className="auth-sub">Συνδέσου στον λογαριασμό σου</p>
+        <h1 className="auth-title">{t("login.welcome")}</h1>
+        <p className="auth-sub">{t("login.subtitle")}</p>
 
         {error && (
           <div className="alert alert-danger d-flex align-items-center gap-2">
@@ -45,7 +47,7 @@ const Login = () => {
 
         <form onSubmit={submit}>
           <div className="mb-3">
-            <div className="field-label">Email</div>
+            <div className="field-label">{t("common.email")}</div>
             <input
               type="email"
               className="form-control"
@@ -56,7 +58,7 @@ const Login = () => {
             />
           </div>
           <div className="mb-3">
-            <div className="field-label">Κωδικός</div>
+            <div className="field-label">{t("login.password")}</div>
             <input
               type="password"
               className="form-control"
@@ -66,12 +68,12 @@ const Login = () => {
             />
           </div>
           <button type="submit" className="btn btn-primary w-100" disabled={busy}>
-            {busy ? "Σύνδεση…" : "Σύνδεση"}
+            {busy ? t("login.signingIn") : t("login.signIn")}
           </button>
         </form>
 
         <div className="auth-foot">
-          Δεν έχεις λογαριασμό; <Link to="/register">Εγγραφή</Link>
+          {t("login.noAccount")} <Link to="/register">{t("login.register")}</Link>
         </div>
       </div>
     </div>

@@ -15,21 +15,22 @@ import {
   updateTechnician,
 } from "../../api/api";
 import { getAuth } from "../../auth";
-
-const NAV_ITEMS = [
-  { key: "list", label: "Λίστα", icon: "bi-list-task" },
-  { key: "calendar", label: "Ημερολόγιο", icon: "bi-calendar3" },
-  { key: "statistics", label: "Στατιστικά", icon: "bi-bar-chart-line" },
-  { key: "availability", label: "Διαθεσιμότητα", icon: "bi-clock-history" },
-  { key: "customers", label: "Οι πελάτες μου", icon: "bi-people" },
-];
-
-// Pinned to the bottom of the sidebar.
-const BOTTOM_NAV = [{ key: "settings", label: "Ρυθμίσεις", icon: "bi-gear" }];
+import { useTranslation } from "react-i18next";
 
 const TechnicianDashboard = () => {
+  const { t } = useTranslation();
   const auth = getAuth();
   const technicianId = auth?.technicianId;
+
+  const NAV_ITEMS = [
+    { key: "list", label: t("nav.list"), icon: "bi-list-task" },
+    { key: "calendar", label: t("nav.calendar"), icon: "bi-calendar3" },
+    { key: "statistics", label: t("nav.statistics"), icon: "bi-bar-chart-line" },
+    { key: "availability", label: t("nav.availability"), icon: "bi-clock-history" },
+    { key: "customers", label: t("nav.customers"), icon: "bi-people" },
+  ];
+  // Pinned to the bottom of the sidebar.
+  const BOTTOM_NAV = [{ key: "settings", label: t("nav.settings"), icon: "bi-gear" }];
 
   const [technician, setTechnician] = useState(null);
   const [visits, setVisits] = useState([]);
@@ -103,7 +104,7 @@ const TechnicianDashboard = () => {
   return (
     <div className="layout">
       <Sidebar
-        title="Technician workspace"
+        title={t("workspace.technician")}
         items={NAV_ITEMS}
         bottomItems={BOTTOM_NAV}
         activeView={activeView}
@@ -114,7 +115,7 @@ const TechnicianDashboard = () => {
         <header className="topbar">
           <div>
             <h1 className="page-title">{activeLabel}</h1>
-            <p className="page-sub">Technician workspace</p>
+            <p className="page-sub">{t("workspace.technician")}</p>
           </div>
 
           <div className="role-pick">
@@ -132,7 +133,7 @@ const TechnicianDashboard = () => {
               <div className="list-toolbar">
                 <div className="section-title">
                   <i className="bi bi-list-task text-primary"></i>
-                  Assigned visits
+                  {t("visitCard.assignedVisits")}
                   <span className="status-pill status-scheduled ms-1">{shownVisits.length}</span>
                 </div>
                 <div className="form-check form-switch m-0">
@@ -145,19 +146,19 @@ const TechnicianDashboard = () => {
                     onChange={(e) => setHideCompleted(e.target.checked)}
                   />
                   <label className="form-check-label small" htmlFor="hideDoneTech">
-                    Απόκρυψη ολοκληρωμένων{completedCount ? ` (${completedCount})` : ""}
+                    {t("visitCard.hideCompleted")}{completedCount ? ` (${completedCount})` : ""}
                   </label>
                 </div>
               </div>
               {visits.length === 0 ? (
                 <div className="empty-state">
                   <i className="bi bi-cup-hot d-block mb-2"></i>
-                  <p className="mb-0">No visits assigned. Enjoy the quiet!</p>
+                  <p className="mb-0">{t("visitCard.noVisits")}</p>
                 </div>
               ) : shownVisits.length === 0 ? (
                 <div className="empty-state">
                   <i className="bi bi-check2-circle d-block mb-2"></i>
-                  <p className="mb-0">Όλες οι επισκέψεις είναι ολοκληρωμένες.</p>
+                  <p className="mb-0">{t("visitCard.allCompleted")}</p>
                 </div>
               ) : (
                 shownVisits.map((v) => (
@@ -173,10 +174,10 @@ const TechnicianDashboard = () => {
             <div className="panel" style={{ maxWidth: 520 }}>
               <div className="section-title">
                 <i className="bi bi-people text-primary"></i>
-                Οι πελάτες μου
+                {t("customers.title")}
               </div>
               {myCustomers.length === 0 ? (
-                <p className="cell-muted mb-0">No customers yet.</p>
+                <p className="cell-muted mb-0">{t("customers.none")}</p>
               ) : (
                 <div className="d-flex flex-column gap-2">
                   {myCustomers.map((c) => (
@@ -204,12 +205,12 @@ const TechnicianDashboard = () => {
             <>
               <SettingsForm
                 key={technician.id}
-                title="Στοιχεία λογαριασμού"
+                title={t("settings.accountDetails")}
                 fields={[
-                  { key: "firstName", label: "Όνομα" },
-                  { key: "lastName", label: "Επώνυμο" },
-                  { key: "email", label: "Email", type: "email" },
-                  { key: "phoneNumber", label: "Τηλέφωνο" },
+                  { key: "firstName", label: t("register.firstName") },
+                  { key: "lastName", label: t("register.lastName") },
+                  { key: "email", label: t("common.email"), type: "email" },
+                  { key: "phoneNumber", label: t("common.phone") },
                 ]}
                 initial={{
                   firstName: technician.firstName || "",

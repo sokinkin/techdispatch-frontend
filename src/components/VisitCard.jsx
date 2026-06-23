@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import StatusBadge from "./StatusBadge";
 
 // Left stripe color per status, set as a CSS variable on the card.
@@ -20,6 +21,7 @@ function isToday(rawDate) {
 // One visit as seen by the technician, with buttons to move it through its
 // lifecycle. onStatusChange(id, newStatus) is called when a button is pressed.
 const VisitCard = ({ visit, onStatusChange }) => {
+  const { t } = useTranslation();
   // A visit can only be started on the day it is scheduled for.
   const canStart = visit.status === "SCHEDULED" && isToday(visit.date);
 
@@ -46,7 +48,7 @@ const VisitCard = ({ visit, onStatusChange }) => {
       {(visit.services || (visit.jobNames && visit.jobNames.length > 0)) && (
         <p className="small mb-2 cell-muted">
           <i className="bi bi-tools me-1"></i>
-          <strong>Services:</strong>{" "}
+          <strong>{t("visitCard.services")}:</strong>{" "}
           {visit.services || visit.jobNames.join(", ")}
         </p>
       )}
@@ -54,21 +56,21 @@ const VisitCard = ({ visit, onStatusChange }) => {
       {visit.cost != null && (
         <p className="small mb-2 cell-muted">
           <i className="bi bi-cash-coin me-1"></i>
-          <strong>Cost:</strong> €{visit.cost.toFixed(2)}
+          <strong>{t("visitCard.cost")}:</strong> €{visit.cost.toFixed(2)}
         </p>
       )}
 
-      {/* Σχόλια / notes panel. Read-only for now: the backend can only update
+      {/* Notes panel. Read-only for now: the backend can only update
           status (there's no "save notes" endpoint yet). */}
       <div className="notes-box mb-3">
         <label className="mb-1 d-block">
-          <i className="bi bi-chat-left-text me-1"></i> Σχόλια (notes)
+          <i className="bi bi-chat-left-text me-1"></i> {t("visitCard.notes")}
         </label>
         <textarea
           className="form-control"
           rows="2"
           defaultValue={visit.notes || ""}
-          placeholder="No notes yet"
+          placeholder={t("visitCard.noNotes")}
         />
       </div>
 
@@ -78,19 +80,19 @@ const VisitCard = ({ visit, onStatusChange }) => {
           disabled={!canStart}
           title={
             visit.status === "SCHEDULED" && !isToday(visit.date)
-              ? "A visit can only be started on the day it is scheduled."
+              ? t("visitCard.startNotToday")
               : undefined
           }
           onClick={() => onStatusChange(visit.id, "IN_PROGRESS")}
         >
-          <i className="bi bi-play-fill me-1"></i> Start
+          <i className="bi bi-play-fill me-1"></i> {t("visitCard.start")}
         </button>
         <button
           className="btn btn-sm btn-success"
           disabled={visit.status === "COMPLETED"}
           onClick={() => onStatusChange(visit.id, "COMPLETED")}
         >
-          <i className="bi bi-check-lg me-1"></i> Done
+          <i className="bi bi-check-lg me-1"></i> {t("visitCard.done")}
         </button>
       </div>
     </div>

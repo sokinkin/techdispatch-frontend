@@ -1,8 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import StatusBadge from "./StatusBadge";
-
-// Greek weekday headers, Monday-first (European convention).
-const DOW = ["Δευ", "Τρι", "Τετ", "Πέμ", "Παρ", "Σάβ", "Κυρ"];
 
 // Left-stripe color per status, used by the day-detail panel.
 const STRIPE = {
@@ -41,7 +39,6 @@ function buildDateString(year, month0, day, h, mi, hasTime) {
   return hasTime ? `${base} ${pad(h)}:${pad(mi)}` : base;
 }
 
-const startOfMonth = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const startOfWeek = (d) => addDays(d, -((d.getDay() + 6) % 7)); // back to Monday
 
@@ -49,11 +46,6 @@ const sameDay = (a, b) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
-
-const timeLabel = (entry) =>
-  entry.hasTime
-    ? entry.date.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
-    : "";
 
 // Half-hour slot helpers for the week grid.
 const slotTime = (i) => {
@@ -67,6 +59,13 @@ const timeToSlot = (date) =>
 // A real calendar with Month and Week views. In week view the grid is split
 // into half-hour slots, and drag-and-drop sets both the day and the time.
 const Calendar = ({ visits, onReschedule }) => {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith("el") ? "el-GR" : "en-US";
+  const DOW = t("calendar.dow", { returnObjects: true });
+  const timeLabel = (entry) =>
+    entry.hasTime
+      ? entry.date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+      : "";
   const today = new Date();
   const [mode, setMode] = useState("month"); // "month" | "week"
   const [cursor, setCursor] = useState(today);
@@ -122,7 +121,7 @@ const Calendar = ({ visits, onReschedule }) => {
         setError("");
         await onReschedule(moving.visit.id, newDate);
       } catch (e) {
-        setError(e.message || "Δεν ήταν δυνατή η μετακίνηση της επίσκεψης.");
+        setError(e.message || t("calendar.rescheduleFailed"));
       }
     }
   };
@@ -142,13 +141,13 @@ const Calendar = ({ visits, onReschedule }) => {
       onDragEnd={endDrag}
     >
       {p.hasTime && <span>{timeLabel(p)} </span>}
-      {p.visit.description || p.visit.customerName || "Visit"}
+      {p.visit.description || p.visit.customerName || t("calendar.visit")}
     </div>
   );
 
   const navLabel =
     mode === "month"
-      ? cursor.toLocaleDateString("el-GR", { month: "long", year: "numeric" })
+      ? cursor.toLocaleDateString(locale, { month: "long", year: "numeric" })
       : "";
 
   const goToday = () => {
@@ -197,10 +196,10 @@ const Calendar = ({ visits, onReschedule }) => {
     else (weekAllDay[di] ||= []).push(p);
   }
 
-  const weekRangeLabel = `${weekDays[0].toLocaleDateString("el-GR", {
+  const weekRangeLabel = `${weekDays[0].toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
-  })} – ${weekDays[6].toLocaleDateString("el-GR", {
+  })} – ${weekDays[6].toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -241,14 +240,14 @@ const Calendar = ({ visits, onReschedule }) => {
           <div className="cal-nav">
             <div className="cal-toggle">
               <button className={mode === "month" ? "active" : ""} onClick={() => setMode("month")}>
-                Μήνας
+                {t("calendar.month")}
               </button>
               <button className={mode === "week" ? "active" : ""} onClick={() => setMode("week")}>
-                Εβδομάδα
+                {t("calendar.week")}
               </button>
             </div>
             <button className="btn btn-ghost btn-sm" onClick={goToday}>
-              Σήμερα
+              {t("calendar.today")}
             </button>
             <button className="cal-icon-btn" onClick={goPrev} aria-label="Previous">
               <i className="bi bi-chevron-left"></i>
@@ -301,7 +300,7 @@ const Calendar = ({ visits, onReschedule }) => {
                   <div className="cal-daynum">{day}</div>
                   {dayVisits.slice(0, 3).map((p) => block(p))}
                   {dayVisits.length > 3 && (
-                    <div className="cal-more">+{dayVisits.length - 3} ακόμα</div>
+                    <div className="cal-more">{t("calendar.more", { count: dayVisits.length - 3 })}</div>
                   )}
                 </div>
               );
@@ -325,7 +324,7 @@ const Calendar = ({ visits, onReschedule }) => {
 
             {/* all-day row */}
             <div className="wk-row wk-allday">
-              <div className="wk-time-label">Ολοήμ.</div>
+              <div className="wk-time-label">{t("calendar.allDay")}</div>
               {weekDays.map((d, i) => {
                 const dnd = cellDnd(`a${i}`, () => allDayDrop(d));
                 return (
@@ -366,18 +365,18 @@ const Calendar = ({ visits, onReschedule }) => {
         )}
 
         <div className="cal-legend">
-          <span><span className="sw" style={{ background: "#3b82f6" }}></span> Scheduled</span>
-          <span><span className="sw" style={{ background: "#f59e0b" }}></span> In progress</span>
-          <span><span className="sw" style={{ background: "#10b981" }}></span> Completed</span>
+          <span><span className="sw" style={{ background: "#3b82f6" }}></span> {t("status.SCHEDULED")}</span>
+          <span><span className="sw" style={{ background: "#f59e0b" }}></span> {t("status.IN_PROGRESS")}</span>
+          <span><span className="sw" style={{ background: "#10b981" }}></span> {t("status.COMPLETED")}</span>
           {onReschedule && (
             <span className="text-faint">
               <i className="bi bi-arrows-move"></i>{" "}
-              {mode === "week" ? "Σύρε σε άλλη μέρα/ώρα" : "Σύρε μια επίσκεψη σε άλλη μέρα"}
+              {mode === "week" ? t("calendar.dragWeek") : t("calendar.dragMonth")}
             </span>
           )}
           {unscheduled > 0 && (
             <span className="text-faint">
-              <i className="bi bi-info-circle"></i> {unscheduled} με μη αναγνωρίσιμη ημερομηνία
+              <i className="bi bi-info-circle"></i> {t("calendar.unrecognized", { count: unscheduled })}
             </span>
           )}
         </div>
@@ -388,19 +387,18 @@ const Calendar = ({ visits, onReschedule }) => {
           {selectedDate ? (
             <>
               <div className="side-day">
-                {selectedDate.toLocaleDateString("el-GR", {
+                {selectedDate.toLocaleDateString(locale, {
                   weekday: "long",
                   day: "numeric",
                   month: "long",
                 })}
               </div>
               <div className="side-sub">
-                {selectedVisits.length}{" "}
-                {selectedVisits.length === 1 ? "επίσκεψη" : "επισκέψεις"}
+                {t("calendar.visit", { count: selectedVisits.length })}
               </div>
 
               {selectedVisits.length === 0 ? (
-                <p className="cell-muted mb-0">Καμία επίσκεψη αυτή την ημέρα.</p>
+                <p className="cell-muted mb-0">{t("calendar.noVisitsDay")}</p>
               ) : (
                 selectedVisits.map((p) => (
                   <div
@@ -423,7 +421,7 @@ const Calendar = ({ visits, onReschedule }) => {
           ) : (
             <div className="empty-state py-4">
               <i className="bi bi-calendar-day d-block mb-2"></i>
-              <p className="mb-0">Διάλεξε μια ημέρα.</p>
+              <p className="mb-0">{t("calendar.pickDay")}</p>
             </div>
           )}
         </div>

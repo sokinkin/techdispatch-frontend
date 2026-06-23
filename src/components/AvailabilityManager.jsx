@@ -1,24 +1,16 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   getAvailabilityByTechnician,
   addAvailability,
   deleteAvailability,
 } from "../api/api";
 
-// Days in week order, with Greek labels. We store the English key on the
-// backend and show the Greek label here.
-const DAYS = [
-  { key: "MONDAY", label: "Δευτέρα" },
-  { key: "TUESDAY", label: "Τρίτη" },
-  { key: "WEDNESDAY", label: "Τετάρτη" },
-  { key: "THURSDAY", label: "Πέμπτη" },
-  { key: "FRIDAY", label: "Παρασκευή" },
-  { key: "SATURDAY", label: "Σάββατο" },
-  { key: "SUNDAY", label: "Κυριακή" },
-];
+// Days in week order. We store the English key on the backend and translate the
+// label for display (see the `days.*` keys in the locale files).
+const DAY_KEYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
-const labelOf = (key) => DAYS.find((d) => d.key === key)?.label || key;
-const orderOf = (key) => DAYS.findIndex((d) => d.key === key);
+const orderOf = (key) => DAY_KEYS.indexOf(key);
 
 // Working hours are limited to 08:00–20:00, in half-hour steps. A start can be
 // at most 19:30 (something must come after it); an end at least 08:30.
@@ -34,6 +26,8 @@ const END_OPTIONS = buildTimes(8 * 60 + 30, 20 * 60); // 08:30 … 20:00
 // Manages a technician's weekly availability: the existing slots live in their
 // own box, with a separate box for adding new ones. Loads its own data.
 const AvailabilityManager = ({ technicianId }) => {
+  const { t } = useTranslation();
+  const dayLabel = (key) => t(`days.${key}`);
   const [slots, setSlots] = useState([]);
   const [day, setDay] = useState("MONDAY");
   const [start, setStart] = useState("09:00");
@@ -64,11 +58,11 @@ const AvailabilityManager = ({ technicianId }) => {
     e.preventDefault();
     setError("");
     if (!start || !end) {
-      setError("Συμπλήρωσε ώρα έναρξης και λήξης.");
+      setError(t("availability.errFill"));
       return;
     }
     if (start >= end) {
-      setError("Η ώρα έναρξης πρέπει να είναι πριν τη λήξη.");
+      setError(t("availability.errOrder"));
       return;
     }
     setStatus("saving");
@@ -102,7 +96,7 @@ const AvailabilityManager = ({ technicianId }) => {
       <div className="panel">
         <div className="section-title">
           <i className="bi bi-clock-history text-primary"></i>
-          Ωράριο εργασίας
+          {t("availability.title")}
         </div>
 
         {removeError && (
@@ -113,7 +107,7 @@ const AvailabilityManager = ({ technicianId }) => {
         )}
 
         {sorted.length === 0 ? (
-          <p className="cell-muted mb-0">Δεν έχει οριστεί διαθεσιμότητα ακόμα.</p>
+          <p className="cell-muted mb-0">{t("availability.none")}</p>
         ) : (
           <div className="d-flex flex-column gap-2">
             {sorted.map((s) => (
@@ -135,7 +129,7 @@ const AvailabilityManager = ({ technicianId }) => {
                       textAlign: "center",
                     }}
                   >
-                    {labelOf(s.dayOfWeek)}
+                    {dayLabel(s.dayOfWeek)}
                   </span>
                   <span className="fw-semibold">
                     <i className="bi bi-clock me-1"></i>
@@ -145,7 +139,7 @@ const AvailabilityManager = ({ technicianId }) => {
                 <button
                   className="btn btn-sm btn-ghost"
                   onClick={() => remove(s.id)}
-                  title="Διαγραφή"
+                  title={t("common.delete")}
                 >
                   <i className="bi bi-trash"></i>
                 </button>
@@ -159,7 +153,7 @@ const AvailabilityManager = ({ technicianId }) => {
       <div className="panel mt-3">
         <div className="section-title">
           <i className="bi bi-plus-circle text-primary"></i>
-          Νέο διάστημα
+          {t("availability.newTitle")}
         </div>
 
         {error && (
@@ -172,21 +166,21 @@ const AvailabilityManager = ({ technicianId }) => {
         <form onSubmit={submit}>
           <div className="row g-2 align-items-end">
             <div className="col-md-4">
-              <div className="field-label">Ημέρα</div>
+              <div className="field-label">{t("availability.day")}</div>
               <select
                 className="form-select"
                 value={day}
                 onChange={(e) => { setDay(e.target.value); setStatus(null); }}
               >
-                {DAYS.map((d) => (
-                  <option key={d.key} value={d.key}>
-                    {d.label}
+                {DAY_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {dayLabel(key)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="col-md-3">
-              <div className="field-label">Από</div>
+              <div className="field-label">{t("availability.from")}</div>
               <select
                 className="form-select"
                 value={start}
@@ -198,7 +192,7 @@ const AvailabilityManager = ({ technicianId }) => {
               </select>
             </div>
             <div className="col-md-3">
-              <div className="field-label">Έως</div>
+              <div className="field-label">{t("availability.to")}</div>
               <select
                 className="form-select"
                 value={end}
@@ -219,12 +213,12 @@ const AvailabilityManager = ({ technicianId }) => {
 
         {status === "saved" && (
           <span className="text-success fw-semibold d-inline-block mt-3">
-            <i className="bi bi-check-circle me-1"></i>Αποθηκεύτηκε
+            <i className="bi bi-check-circle me-1"></i>{t("common.saved")}
           </span>
         )}
         {status === "error" && (
           <span className="text-danger fw-semibold d-inline-block mt-3">
-            <i className="bi bi-exclamation-triangle me-1"></i>Σφάλμα αποθήκευσης
+            <i className="bi bi-exclamation-triangle me-1"></i>{t("common.saveError")}
           </span>
         )}
       </div>
