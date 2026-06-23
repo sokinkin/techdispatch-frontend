@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import StatusBadge from "./StatusBadge";
+import { isToday } from "../utils/visits";
 
 // Left stripe color per status, set as a CSS variable on the card.
 const STRIPE = {
@@ -7,16 +8,6 @@ const STRIPE = {
   IN_PROGRESS: "#f59e0b",
   COMPLETED: "#10b981",
 };
-
-// True if a stored visit date ("YYYY-MM-DD HH:mm") falls on the current local day.
-function isToday(rawDate) {
-  if (!rawDate) return false;
-  const d = new Date();
-  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate()
-  ).padStart(2, "0")}`;
-  return String(rawDate).slice(0, 10) === today;
-}
 
 // One visit as seen by the technician, with buttons to move it through its
 // lifecycle. onStatusChange(id, newStatus) is called when a button is pressed.

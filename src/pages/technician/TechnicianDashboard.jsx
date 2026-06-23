@@ -6,7 +6,7 @@ import Calendar from "../../components/Calendar";
 import SettingsForm from "../../components/SettingsForm";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
 import AvailabilityManager from "../../components/AvailabilityManager";
-import { sortVisitsNewestFirst } from "../../utils/visits";
+import { sortVisitsNewestFirst, todaysVisits } from "../../utils/visits";
 import {
   getTechnician,
   getVisitsByTechnician,
@@ -97,6 +97,7 @@ const TechnicianDashboard = () => {
   const shownVisits = sortVisitsNewestFirst(visits).filter(
     (v) => !hideCompleted || v.status !== "COMPLETED"
   );
+  const todayVisits = todaysVisits(visits);
   const displayName =
     technician ? `${technician.firstName} ${technician.lastName}`.trim() : auth?.displayName || "—";
   const avatarInitial = displayName.charAt(0).toUpperCase();
@@ -129,42 +130,64 @@ const TechnicianDashboard = () => {
 
         <div className="content">
           {activeView === "list" && (
-            <div style={{ maxWidth: 760 }}>
-              <div className="list-toolbar">
-                <div className="section-title">
-                  <i className="bi bi-list-task text-primary"></i>
-                  {t("visitCard.assignedVisits")}
-                  <span className="status-pill status-scheduled ms-1">{shownVisits.length}</span>
+            <div className="row g-4">
+              {/* Left: today's visits */}
+              <div className="col-lg-5">
+                <div className="section-title mb-3">
+                  <i className="bi bi-sun text-primary"></i>
+                  {t("today.title")}
+                  <span className="status-pill status-scheduled ms-1">{todayVisits.length}</span>
                 </div>
-                <div className="form-check form-switch m-0">
-                  <input
-                    className="form-check-input"
-                    type="checkbox"
-                    role="switch"
-                    id="hideDoneTech"
-                    checked={hideCompleted}
-                    onChange={(e) => setHideCompleted(e.target.checked)}
-                  />
-                  <label className="form-check-label small" htmlFor="hideDoneTech">
-                    {t("visitCard.hideCompleted")}{completedCount ? ` (${completedCount})` : ""}
-                  </label>
-                </div>
+                {todayVisits.length === 0 ? (
+                  <div className="empty-state">
+                    <i className="bi bi-cup-hot d-block mb-2"></i>
+                    <p className="mb-0">{t("today.none")}</p>
+                  </div>
+                ) : (
+                  todayVisits.map((v) => (
+                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} />
+                  ))
+                )}
               </div>
-              {visits.length === 0 ? (
-                <div className="empty-state">
-                  <i className="bi bi-cup-hot d-block mb-2"></i>
-                  <p className="mb-0">{t("visitCard.noVisits")}</p>
+
+              {/* Right: the full list of assigned visits */}
+              <div className="col-lg-7">
+                <div className="list-toolbar">
+                  <div className="section-title">
+                    <i className="bi bi-list-task text-primary"></i>
+                    {t("visitCard.assignedVisits")}
+                    <span className="status-pill status-scheduled ms-1">{shownVisits.length}</span>
+                  </div>
+                  <div className="form-check form-switch m-0">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                      id="hideDoneTech"
+                      checked={hideCompleted}
+                      onChange={(e) => setHideCompleted(e.target.checked)}
+                    />
+                    <label className="form-check-label small" htmlFor="hideDoneTech">
+                      {t("visitCard.hideCompleted")}{completedCount ? ` (${completedCount})` : ""}
+                    </label>
+                  </div>
                 </div>
-              ) : shownVisits.length === 0 ? (
-                <div className="empty-state">
-                  <i className="bi bi-check2-circle d-block mb-2"></i>
-                  <p className="mb-0">{t("visitCard.allCompleted")}</p>
-                </div>
-              ) : (
-                shownVisits.map((v) => (
-                  <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} />
-                ))
-              )}
+                {visits.length === 0 ? (
+                  <div className="empty-state">
+                    <i className="bi bi-cup-hot d-block mb-2"></i>
+                    <p className="mb-0">{t("visitCard.noVisits")}</p>
+                  </div>
+                ) : shownVisits.length === 0 ? (
+                  <div className="empty-state">
+                    <i className="bi bi-check2-circle d-block mb-2"></i>
+                    <p className="mb-0">{t("visitCard.allCompleted")}</p>
+                  </div>
+                ) : (
+                  shownVisits.map((v) => (
+                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} />
+                  ))
+                )}
+              </div>
             </div>
           )}
 

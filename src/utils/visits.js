@@ -10,3 +10,20 @@ export function sortVisitsNewestFirst(visits) {
     return db < da ? -1 : db > da ? 1 : 0;
   });
 }
+
+// True if a stored visit date ("YYYY-MM-DD HH:mm") falls on the current local day.
+export function isToday(rawDate) {
+  if (!rawDate) return false;
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+  return String(rawDate).slice(0, 10) === today;
+}
+
+// Today's visits, earliest first (chronological is more useful for "today").
+export function todaysVisits(visits) {
+  return visits
+    .filter((v) => isToday(v.date))
+    .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+}
