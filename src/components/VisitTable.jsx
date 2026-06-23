@@ -57,6 +57,7 @@ const VisitTable = ({ visits }) => {
                 <th>Technician</th>
                 <th>Location</th>
                 <th>Services</th>
+                <th>Cost</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -77,9 +78,14 @@ const VisitTable = ({ visits }) => {
                     {visit.locationAddress || "—"}
                   </td>
                   <td className="cell-muted">
-                    {visit.jobNames && visit.jobNames.length > 0
+                    {visit.services
+                      ? visit.services
+                      : visit.jobNames && visit.jobNames.length > 0
                       ? visit.jobNames.join(", ")
                       : "—"}
+                  </td>
+                  <td className="cell-muted">
+                    {visit.cost != null ? `€${visit.cost.toFixed(2)}` : "—"}
                   </td>
                   <td>
                     <StatusBadge status={visit.status} />
