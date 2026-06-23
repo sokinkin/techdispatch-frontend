@@ -111,7 +111,7 @@ const CustomerDashboard = () => {
               disabled={!customerId}
               onClick={() => setShowModal(true)}
             >
-              <i className="bi bi-plus-lg me-1"></i> {t("common.new")}
+              <i className="bi bi-plus-lg me-1"></i> {t("newVisit.title")}
             </button>
           </div>
         </header>
