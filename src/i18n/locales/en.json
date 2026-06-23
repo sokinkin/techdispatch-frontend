@@ -123,6 +123,10 @@
     "title": "My customers",
     "none": "No customers yet."
   },
+  "today": {
+    "title": "Today",
+    "none": "No visits today."
+  },
   "newVisit": {
     "title": "New Visit",
     "location": "Location",
