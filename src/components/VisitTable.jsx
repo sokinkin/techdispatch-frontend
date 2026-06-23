@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import StatusBadge from "./StatusBadge";
+import Pagination from "./Pagination";
 import { sortVisitsNewestFirst } from "../utils/visits";
+import { usePagination } from "../hooks/usePagination";
 
 // The customer "List" view: a table of that customer's visits, newest
 // first, with an option to hide completed ones.
 const VisitTable = ({ visits, onEdit }) => {
   const { t } = useTranslation();
   const [hideCompleted, setHideCompleted] = useState(false);
+
+  const completedCount = visits.filter((v) => v.status === "COMPLETED").length;
+  const shown = sortVisitsNewestFirst(visits).filter(
+    (v) => !hideCompleted || v.status !== "COMPLETED"
+  );
+  const { pageItems, page, setPage, pageCount, pageSize, setPageSize } = usePagination(shown, 10);
 
   if (visits.length === 0) {
     return (
@@ -17,11 +25,6 @@ const VisitTable = ({ visits, onEdit }) => {
       </div>
     );
   }
-
-  const completedCount = visits.filter((v) => v.status === "COMPLETED").length;
-  const shown = sortVisitsNewestFirst(visits).filter(
-    (v) => !hideCompleted || v.status !== "COMPLETED"
-  );
 
   return (
     <>
@@ -65,7 +68,7 @@ const VisitTable = ({ visits, onEdit }) => {
               </tr>
             </thead>
             <tbody>
-              {shown.map((visit) => (
+              {pageItems.map((visit) => (
                 <tr key={visit.id}>
                   <td className="cell-strong">
                     <i className="bi bi-clock text-primary me-2"></i>
@@ -109,6 +112,13 @@ const VisitTable = ({ visits, onEdit }) => {
               ))}
             </tbody>
           </table>
+          <Pagination
+            page={page}
+            pageCount={pageCount}
+            onPage={setPage}
+            pageSize={pageSize}
+            onPageSize={setPageSize}
+          />
         </div>
       )}
     </>

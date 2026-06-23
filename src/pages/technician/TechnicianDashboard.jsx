@@ -7,7 +7,9 @@ import Calendar from "../../components/Calendar";
 import SettingsForm from "../../components/SettingsForm";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
 import AvailabilityManager from "../../components/AvailabilityManager";
+import Pagination from "../../components/Pagination";
 import { sortVisitsNewestFirst, todaysVisits } from "../../utils/visits";
+import { usePagination } from "../../hooks/usePagination";
 import {
   getTechnician,
   getVisitsByTechnician,
@@ -100,6 +102,14 @@ const TechnicianDashboard = () => {
     (v) => !hideCompleted || v.status !== "COMPLETED"
   );
   const todayVisits = todaysVisits(visits);
+  const {
+    pageItems: pagedVisits,
+    page: listPage,
+    setPage: setListPage,
+    pageCount: listPageCount,
+    pageSize: listPageSize,
+    setPageSize: setListPageSize,
+  } = usePagination(shownVisits, 10);
   const displayName =
     technician ? `${technician.firstName} ${technician.lastName}`.trim() : auth?.displayName || "—";
   const avatarInitial = displayName.charAt(0).toUpperCase();
@@ -185,9 +195,18 @@ const TechnicianDashboard = () => {
                     <p className="mb-0">{t("visitCard.allCompleted")}</p>
                   </div>
                 ) : (
-                  shownVisits.map((v) => (
-                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} onEdit={setEditingVisit} />
-                  ))
+                  <>
+                    {pagedVisits.map((v) => (
+                      <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} onEdit={setEditingVisit} />
+                    ))}
+                    <Pagination
+                      page={listPage}
+                      pageCount={listPageCount}
+                      onPage={setListPage}
+                      pageSize={listPageSize}
+                      onPageSize={setListPageSize}
+                    />
+                  </>
                 )}
               </div>
             </div>

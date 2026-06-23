@@ -1066,3 +1066,26 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--primary);
   color: #fff;
 }
+
+/* Pagination bar (visit lists) */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.pagination-bar .page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.pagination-bar .page-size select {
+  width: auto;
+}
+.pagination-bar .page-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

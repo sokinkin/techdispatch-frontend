@@ -24,6 +24,11 @@
     "en": "EN",
     "el": "EL"
   },
+  "pagination": {
+    "perPage": "Ανά σελίδα",
+    "prev": "Προηγούμενη",
+    "next": "Επόμενη"
+  },
   "status": {
     "SCHEDULED": "Προγραμματισμένη",
     "IN_PROGRESS": "Σε εξέλιξη",
