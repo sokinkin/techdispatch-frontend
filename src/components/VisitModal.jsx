@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   getLocationsByCustomer,
@@ -6,6 +6,7 @@ import {
   getAvailabilityByTechnician,
   getVisitsByTechnician,
   createVisit,
+  updateVisit,
 } from "../api/api";
 
 // JS getDay() index (0 = Sunday) → the availability day key we store.
@@ -45,24 +46,31 @@ function isPast(dateStr, timeStr) {
   return new Date(y, m - 1, d, hh, mm) < new Date();
 }
 
-// The "New Visit" form, shown as a styled Bootstrap modal.
+// The Visit form, shown as a styled Bootstrap modal. Handles both creating a
+// new visit and editing an existing one.
 //  - customerId: whose locations to offer in the dropdown
-//  - onClose():   close the modal without saving
-//  - onCreated(): called after a successful create, so the parent can refresh
-const NewVisitModal = ({ customerId, onClose, onCreated }) => {
+//  - visit:      when provided, the modal edits this visit (pre-filled) instead
+//                of creating a new one
+//  - onClose():  close the modal without saving
+//  - onSaved():  called after a successful create/update, so the parent refreshes
+const VisitModal = ({ customerId, visit, onClose, onSaved }) => {
   const { t } = useTranslation();
+  const isEdit = !!visit;
+  const initial = visit ? splitDate(visit.date) : null;
+  const firstRun = useRef(true);
+
   const [locations, setLocations] = useState([]);
   const [technicians, setTechnicians] = useState([]);
   const [availability, setAvailability] = useState([]); // selected technician's slots
   const [techVisits, setTechVisits] = useState([]); // selected technician's existing visits
 
-  const [locationId, setLocationId] = useState("");
-  const [technicianId, setTechnicianId] = useState("");
-  const [dateValue, setDateValue] = useState(""); // YYYY-MM-DD from the date picker
-  const [timeValue, setTimeValue] = useState(""); // HH:mm from the (filtered) dropdown
-  const [description, setDescription] = useState("");
-  const [services, setServices] = useState("");
-  const [cost, setCost] = useState("");
+  const [locationId, setLocationId] = useState(visit?.locationId ? String(visit.locationId) : "");
+  const [technicianId, setTechnicianId] = useState(visit?.technicianId ? String(visit.technicianId) : "");
+  const [dateValue, setDateValue] = useState(initial?.date || ""); // YYYY-MM-DD from the date picker
+  const [timeValue, setTimeValue] = useState(initial?.time || ""); // HH:mm from the (filtered) dropdown
+  const [description, setDescription] = useState(visit?.description || "");
+  const [services, setServices] = useState(visit?.services || "");
+  const [cost, setCost] = useState(visit?.cost != null ? String(visit.cost) : "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -88,7 +96,8 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
   // both filter to working hours and grey out already-booked slots). Also reset
   // the chosen time.
   useEffect(() => {
-    setTimeValue("");
+    // Don't wipe the pre-filled time on the initial mount (matters when editing).
+    if (!firstRun.current) setTimeValue("");
     if (!technicianId) {
       setAvailability([]);
       setTechVisits([]);
@@ -102,9 +111,10 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
       .catch(() => setTechVisits([]));
   }, [technicianId]);
 
-  // Changing the date also invalidates the chosen time.
+  // Changing the date also invalidates the chosen time (except on first mount).
   useEffect(() => {
-    setTimeValue("");
+    if (!firstRun.current) setTimeValue("");
+    firstRun.current = false;
   }, [dateValue]);
 
   // Which weekday is the chosen date? (parsed locally to avoid timezone shift)
@@ -117,14 +127,18 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
   // The technician's availability windows for that weekday, turned into
   // half-hour start times.
   const daySlots = dayKey ? availability.filter((a) => a.dayOfWeek === dayKey) : [];
-  const timeOptions = [
-    ...new Set(daySlots.flatMap((s) => halfHourRange(s.startTime, s.endTime))),
-  ].sort();
+  const slotTimes = [...new Set(daySlots.flatMap((s) => halfHourRange(s.startTime, s.endTime)))];
+  // When editing, keep the visit's current time selectable even if it falls
+  // outside the technician's current availability windows.
+  if (isEdit && timeValue && !slotTimes.includes(timeValue)) slotTimes.push(timeValue);
+  const timeOptions = slotTimes.sort();
 
-  // Times the technician is already booked for on the chosen date.
+  // Times the technician is already booked for on the chosen date — excluding the
+  // visit being edited, so its own slot isn't shown as taken.
   const bookedTimes = new Set(
     dateValue
       ? techVisits
+          .filter((v) => !isEdit || v.id !== visit.id)
           .map((v) => splitDate(v.date))
           .filter((p) => p && p.date === dateValue && p.time)
           .map((p) => p.time)
@@ -153,21 +167,24 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
     }
 
     setSaving(true);
+    const payload = {
+      date: `${dateValue} ${timeValue}`,
+      description,
+      services,
+      cost: cost === "" ? null : Number(cost),
+      technician: { id: Number(technicianId) },
+      location: { id: Number(locationId) },
+    };
     try {
-      await createVisit({
-        date: `${dateValue} ${timeValue}`,
-        status: "SCHEDULED",
-        description,
-        services,
-        cost: cost === "" ? null : Number(cost),
-        notes: "",
-        technician: { id: Number(technicianId) },
-        location: { id: Number(locationId) },
-      });
-      onCreated();
+      if (isEdit) {
+        await updateVisit(visit.id, payload);
+      } else {
+        await createVisit({ ...payload, status: "SCHEDULED", notes: "" });
+      }
+      onSaved();
       onClose();
     } catch (e) {
-      setError(t("newVisit.errCreate", { msg: e.message }));
+      setError(t(isEdit ? "editVisit.errSave" : "newVisit.errCreate", { msg: e.message }));
       setSaving(false);
     }
   };
@@ -202,7 +219,7 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
               <div className="modal-header">
                 <h5 className="modal-title">
                   <i className="bi bi-calendar-plus me-2"></i>
-                  {t("newVisit.title")}
+                  {t(isEdit ? "editVisit.title" : "newVisit.title")}
                 </h5>
                 <button type="button" className="btn-close" onClick={onClose}></button>
               </div>
@@ -331,7 +348,9 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                   {t("newVisit.cancel")}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
-                  {saving ? t("newVisit.saving") : t("newVisit.save")}
+                  {saving
+                    ? t(isEdit ? "editVisit.saving" : "newVisit.saving")
+                    : t(isEdit ? "editVisit.save" : "newVisit.save")}
                 </button>
               </div>
             </form>
@@ -342,4 +361,4 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
   );
 };
 
-export default NewVisitModal;
+export default VisitModal;

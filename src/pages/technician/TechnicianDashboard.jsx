@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import StatsPanel from "../../components/StatsPanel";
 import VisitCard from "../../components/VisitCard";
+import VisitModal from "../../components/VisitModal";
 import Calendar from "../../components/Calendar";
 import SettingsForm from "../../components/SettingsForm";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
@@ -36,6 +37,7 @@ const TechnicianDashboard = () => {
   const [visits, setVisits] = useState([]);
   const [activeView, setActiveView] = useState("list");
   const [hideCompleted, setHideCompleted] = useState(false);
+  const [editingVisit, setEditingVisit] = useState(null);
 
   // Load the logged-in technician (name + contact for the Settings view).
   const loadTechnician = () => {
@@ -145,7 +147,7 @@ const TechnicianDashboard = () => {
                   </div>
                 ) : (
                   todayVisits.map((v) => (
-                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} />
+                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} onEdit={setEditingVisit} />
                   ))
                 )}
               </div>
@@ -184,7 +186,7 @@ const TechnicianDashboard = () => {
                   </div>
                 ) : (
                   shownVisits.map((v) => (
-                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} />
+                    <VisitCard key={v.id} visit={v} onStatusChange={onStatusChange} onEdit={setEditingVisit} />
                   ))
                 )}
               </div>
@@ -219,7 +221,7 @@ const TechnicianDashboard = () => {
           )}
 
           {activeView === "calendar" && (
-            <Calendar visits={visits} onReschedule={handleReschedule} />
+            <Calendar visits={visits} onReschedule={handleReschedule} onEdit={setEditingVisit} />
           )}
           {activeView === "availability" && technicianId && (
             <AvailabilityManager technicianId={technicianId} />
@@ -248,6 +250,15 @@ const TechnicianDashboard = () => {
           )}
         </div>
       </div>
+
+      {editingVisit && (
+        <VisitModal
+          customerId={editingVisit.customerId}
+          visit={editingVisit}
+          onClose={() => setEditingVisit(null)}
+          onSaved={loadVisits}
+        />
+      )}
     </div>
   );
 };

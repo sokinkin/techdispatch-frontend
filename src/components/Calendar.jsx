@@ -58,7 +58,7 @@ const timeToSlot = (date) =>
 
 // A real calendar with Month and Week views. In week view the grid is split
 // into half-hour slots, and drag-and-drop sets both the day and the time.
-const Calendar = ({ visits, onReschedule }) => {
+const Calendar = ({ visits, onReschedule, onEdit }) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("el") ? "el-GR" : "en-US";
   const DOW = t("calendar.dow", { returnObjects: true });
@@ -414,6 +414,15 @@ const Calendar = ({ visits, onReschedule }) => {
                     <div className="sv-row"><i className="bi bi-person-circle"></i>{p.visit.customerName || "—"}</div>
                     <div className="sv-row"><i className="bi bi-geo-alt"></i>{p.visit.locationAddress || "—"}</div>
                     <div className="sv-row"><i className="bi bi-person-badge"></i>{p.visit.technicianName || "—"}</div>
+                    {onEdit && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost mt-2"
+                        onClick={() => onEdit(p.visit)}
+                      >
+                        <i className="bi bi-pencil me-1"></i>{t("common.edit")}
+                      </button>
+                    )}
                   </div>
                 ))
               )}

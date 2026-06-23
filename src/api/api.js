@@ -162,3 +162,13 @@ export async function createVisit(visit) {
   }
   return response.json();
 }
+
+// Update an existing visit's details.
+export async function updateVisit(id, visit) {
+  const response = await send(`/visit?id=${id}`, "PUT", visit);
+  if (!response.ok) {
+    if (response.status === 409) throw new Error(i18n.t("session.techBusy"));
+    throw new Error(`Updating visit failed with status ${response.status}`);
+  }
+  return response.json();
+}
