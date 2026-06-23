@@ -323,8 +323,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 .role-toggle button {
   flex: 1;
-  border: 0;
-  background: transparent;
+  border: 1px solid var(--border);
+  background: var(--surface);
   padding: 9px 10px;
   border-radius: 9px;
   font-weight: 700;
@@ -335,11 +335,16 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.role-toggle button:hover:not(.active) {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 .role-toggle button.active {
-  background: var(--surface);
-  color: var(--primary);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
   box-shadow: var(--shadow-sm);
 }
 .auth-foot {
