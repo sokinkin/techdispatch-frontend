@@ -43,10 +43,18 @@ const VisitCard = ({ visit, onStatusChange }) => {
 
       {visit.description && <p className="mb-2">{visit.description}</p>}
 
-      {visit.jobNames && visit.jobNames.length > 0 && (
+      {(visit.services || (visit.jobNames && visit.jobNames.length > 0)) && (
         <p className="small mb-2 cell-muted">
           <i className="bi bi-tools me-1"></i>
-          <strong>Services:</strong> {visit.jobNames.join(", ")}
+          <strong>Services:</strong>{" "}
+          {visit.services || visit.jobNames.join(", ")}
+        </p>
+      )}
+
+      {visit.cost != null && (
+        <p className="small mb-2 cell-muted">
+          <i className="bi bi-cash-coin me-1"></i>
+          <strong>Cost:</strong> €{visit.cost.toFixed(2)}
         </p>
       )}
 

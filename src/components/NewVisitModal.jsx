@@ -59,6 +59,8 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
   const [dateValue, setDateValue] = useState(""); // YYYY-MM-DD from the date picker
   const [timeValue, setTimeValue] = useState(""); // HH:mm from the (filtered) dropdown
   const [description, setDescription] = useState("");
+  const [services, setServices] = useState("");
+  const [cost, setCost] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -142,12 +144,19 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
       return;
     }
 
+    if (cost !== "" && Number(cost) < 0) {
+      setError("Cost can't be negative.");
+      return;
+    }
+
     setSaving(true);
     try {
       await createVisit({
         date: `${dateValue} ${timeValue}`,
         status: "SCHEDULED",
         description,
+        services,
+        cost: cost === "" ? null : Number(cost),
         notes: "",
         technician: { id: Number(technicianId) },
         location: { id: Number(locationId) },
@@ -287,16 +296,27 @@ const NewVisitModal = ({ customerId, onClose, onCreated }) => {
                   />
                 </div>
 
-                {/* Services + Cost are in the sketch, but the backend can't store
-                    them on create yet, so they're disabled for now. */}
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <div className="field-label">Services (soon)</div>
-                    <input className="form-control" disabled placeholder="needs backend support" />
+                    <div className="field-label">Services</div>
+                    <input
+                      className="form-control"
+                      placeholder="e.g. AC repair, wiring"
+                      value={services}
+                      onChange={(e) => setServices(e.target.value)}
+                    />
                   </div>
                   <div className="col-md-6">
-                    <div className="field-label">Cost (soon)</div>
-                    <input className="form-control" disabled placeholder="needs a price field" />
+                    <div className="field-label">Cost (€)</div>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      className="form-control"
+                      placeholder="0.00"
+                      value={cost}
+                      onChange={(e) => setCost(e.target.value)}
+                    />
                   </div>
                 </div>
               </div>
