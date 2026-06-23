@@ -11,7 +11,7 @@ const STRIPE = {
 
 // One visit as seen by the technician, with buttons to move it through its
 // lifecycle. onStatusChange(id, newStatus) is called when a button is pressed.
-const VisitCard = ({ visit, onStatusChange }) => {
+const VisitCard = ({ visit, onStatusChange, onEdit }) => {
   const { t } = useTranslation();
   // A visit can only be started on the day it is scheduled for.
   const canStart = visit.status === "SCHEDULED" && isToday(visit.date);
@@ -85,6 +85,15 @@ const VisitCard = ({ visit, onStatusChange }) => {
         >
           <i className="bi bi-check-lg me-1"></i> {t("visitCard.done")}
         </button>
+        {onEdit && (
+          <button
+            className="btn btn-sm btn-ghost ms-auto"
+            title={t("common.edit")}
+            onClick={() => onEdit(visit)}
+          >
+            <i className="bi bi-pencil"></i>
+          </button>
+        )}
       </div>
     </div>
   );

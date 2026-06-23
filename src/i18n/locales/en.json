@@ -7,6 +7,7 @@
     "adding": "Adding…",
     "added": "Added",
     "delete": "Delete",
+    "edit": "Edit",
     "error": "Error",
     "saveError": "Save failed",
     "logout": "Log out",
@@ -153,6 +154,12 @@
     "errLoad": "Could not load locations/technicians: {{msg}}",
     "notAvailableThatDay": "The technician is not available on this day.",
     "available": "Available: {{ranges}}"
+  },
+  "editVisit": {
+    "title": "Edit Visit",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "errSave": "Could not save changes: {{msg}}"
   },
   "locations": {
     "title": "Locations",

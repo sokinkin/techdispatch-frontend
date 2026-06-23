@@ -3,7 +3,7 @@ import Sidebar from "../../components/Sidebar";
 import StatsPanel from "../../components/StatsPanel";
 import VisitTable from "../../components/VisitTable";
 import Calendar from "../../components/Calendar";
-import NewVisitModal from "../../components/NewVisitModal";
+import VisitModal from "../../components/VisitModal";
 import SettingsForm from "../../components/SettingsForm";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
 import LocationsManager from "../../components/LocationsManager";
@@ -35,6 +35,7 @@ const CustomerDashboard = () => {
   const [visits, setVisits] = useState([]);
   const [activeView, setActiveView] = useState("list");
   const [showModal, setShowModal] = useState(false);
+  const [editingVisit, setEditingVisit] = useState(null);
 
   // Load the logged-in customer (name + locations for the Settings/Locations views).
   const loadCustomer = () => {
@@ -117,10 +118,10 @@ const CustomerDashboard = () => {
         </header>
 
         <div className="content">
-          {activeView === "list" && <VisitTable visits={visits} />}
+          {activeView === "list" && <VisitTable visits={visits} onEdit={setEditingVisit} />}
           {activeView === "statistics" && <StatsPanel visits={visits} />}
           {activeView === "calendar" && (
-            <Calendar visits={visits} onReschedule={handleReschedule} />
+            <Calendar visits={visits} onReschedule={handleReschedule} onEdit={setEditingVisit} />
           )}
           {activeView === "locations" && customer && (
             <LocationsManager
@@ -153,11 +154,15 @@ const CustomerDashboard = () => {
         </div>
       </div>
 
-      {showModal && (
-        <NewVisitModal
-          customerId={customerId}
-          onClose={() => setShowModal(false)}
-          onCreated={loadVisits}
+      {(showModal || editingVisit) && (
+        <VisitModal
+          customerId={editingVisit ? editingVisit.customerId : customerId}
+          visit={editingVisit}
+          onClose={() => {
+            setShowModal(false);
+            setEditingVisit(null);
+          }}
+          onSaved={loadVisits}
         />
       )}
     </div>

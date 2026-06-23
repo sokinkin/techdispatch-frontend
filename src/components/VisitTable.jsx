@@ -5,7 +5,7 @@ import { sortVisitsNewestFirst } from "../utils/visits";
 
 // The customer "List" view: a table of that customer's visits, newest
 // first, with an option to hide completed ones.
-const VisitTable = ({ visits }) => {
+const VisitTable = ({ visits, onEdit }) => {
   const { t } = useTranslation();
   const [hideCompleted, setHideCompleted] = useState(false);
 
@@ -61,6 +61,7 @@ const VisitTable = ({ visits }) => {
                 <th>{t("visitTable.services")}</th>
                 <th>{t("visitTable.cost")}</th>
                 <th>{t("visitTable.status")}</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -91,6 +92,18 @@ const VisitTable = ({ visits }) => {
                   </td>
                   <td>
                     <StatusBadge status={visit.status} />
+                  </td>
+                  <td className="text-end">
+                    {onEdit && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        title={t("common.edit")}
+                        onClick={() => onEdit(visit)}
+                      >
+                        <i className="bi bi-pencil"></i>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
