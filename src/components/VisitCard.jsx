@@ -7,6 +7,7 @@ const STRIPE = {
   SCHEDULED: "#3b82f6",
   IN_PROGRESS: "#f59e0b",
   COMPLETED: "#10b981",
+  CANCELLED: "#ef4444",
 };
 
 // One visit as seen by the technician, with buttons to move it through its
@@ -80,10 +81,17 @@ const VisitCard = ({ visit, onStatusChange, onEdit }) => {
         </button>
         <button
           className="btn btn-sm btn-success"
-          disabled={visit.status === "COMPLETED"}
+          disabled={visit.status === "COMPLETED" || visit.status === "CANCELLED"}
           onClick={() => onStatusChange(visit.id, "COMPLETED")}
         >
           <i className="bi bi-check-lg me-1"></i> {t("visitCard.done")}
+        </button>
+        <button
+          className="btn btn-sm btn-outline-danger"
+          disabled={visit.status === "COMPLETED" || visit.status === "CANCELLED"}
+          onClick={() => onStatusChange(visit.id, "CANCELLED")}
+        >
+          <i className="bi bi-x-lg me-1"></i> {t("visitCard.cancel")}
         </button>
         {onEdit && (
           <button

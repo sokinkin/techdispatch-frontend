@@ -32,7 +32,8 @@
   "status": {
     "SCHEDULED": "Scheduled",
     "IN_PROGRESS": "In progress",
-    "COMPLETED": "Completed"
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled"
   },
   "session": {
     "expired": "Your session has expired. Please sign in again.",
@@ -109,6 +110,7 @@
     "empty": "No visits yet for this customer.",
     "allCompleted": "All visits are completed.",
     "hideCompleted": "Hide completed",
+    "cancel": "Cancel visit",
     "count_one": "{{count}} visit",
     "count_other": "{{count}} visits"
   },
@@ -120,6 +122,7 @@
     "noNotes": "No notes yet",
     "start": "Start",
     "done": "Done",
+    "cancel": "Cancel",
     "startNotToday": "A visit can only be started on the day it is scheduled.",
     "noVisits": "No visits assigned. Enjoy the quiet!",
     "allCompleted": "All visits are completed.",
