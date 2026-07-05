@@ -45,6 +45,34 @@ Copy `.env.example` to `.env` to override it (the default works for local dev):
 cp .env.example .env
 ```
 
+## Creating your first visit
+
+A visit needs two things to exist first: a **technician** with working hours and
+a **customer** with a location. Starting from an empty database:
+
+1. **Register a technician** — on the Register page switch the role toggle to
+   *Technician*, fill in a name, email and password, and create the account.
+   You land on the technician dashboard.
+2. **Set working hours** — open **Availability** in the sidebar and add one or
+   more slots (e.g. Monday 09:00–17:00). Bookings only offer times inside these
+   windows, so without this step no time slots will appear.
+3. **Register a customer** — log out and register a second account, this time
+   with the *Customer* role.
+4. **Add a location** — open **Locations** in the sidebar and add an address.
+   Every visit happens at one of the customer's locations.
+5. **Book the visit** — press **New Visit** (top right), pick the location, the
+   technician and a date that falls on one of the technician's working days,
+   then choose one of the offered half-hour slots and create it.
+
+The visit now appears in both dashboards, in the list and on the calendar. On
+the scheduled day the technician can press **Start** and later **Done** to move
+it through its lifecycle. Slots that are already booked show as *booked* in the
+time dropdown, and the backend rejects double-bookings as well.
+
+If the backend database still has its seeded demo data, you can skip the
+registration steps and log in as `maria@acme.gr` (customer) or
+`nikos@techdispatch.gr` (technician) — both use the password `password123`.
+
 ## Available scripts
 
 | Script | Description |
