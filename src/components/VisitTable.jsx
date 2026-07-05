@@ -6,8 +6,9 @@ import { sortVisitsNewestFirst } from "../utils/visits";
 import { usePagination } from "../hooks/usePagination";
 
 // The customer "List" view: a table of that customer's visits, newest
-// first, with an option to hide completed ones.
-const VisitTable = ({ visits, onEdit }) => {
+// first, with an option to hide completed ones. onCancel(id) cancels a
+// visit that is still scheduled.
+const VisitTable = ({ visits, onEdit, onCancel }) => {
   const { t } = useTranslation();
   const [hideCompleted, setHideCompleted] = useState(false);
 
@@ -105,6 +106,16 @@ const VisitTable = ({ visits, onEdit }) => {
                         onClick={() => onEdit(visit)}
                       >
                         <i className="bi bi-pencil"></i>
+                      </button>
+                    )}
+                    {onCancel && visit.status === "SCHEDULED" && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost text-danger"
+                        title={t("visitTable.cancel")}
+                        onClick={() => onCancel(visit.id)}
+                      >
+                        <i className="bi bi-x-circle"></i>
                       </button>
                     )}
                   </td>

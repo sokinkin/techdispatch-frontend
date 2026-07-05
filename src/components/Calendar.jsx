@@ -7,6 +7,7 @@ const STRIPE = {
   SCHEDULED: "#3b82f6",
   IN_PROGRESS: "#f59e0b",
   COMPLETED: "#10b981",
+  CANCELLED: "#ef4444",
 };
 
 // Week view business hours, in half-hour slots.
@@ -368,6 +369,7 @@ const Calendar = ({ visits, onReschedule, onEdit }) => {
           <span><span className="sw" style={{ background: "#3b82f6" }}></span> {t("status.SCHEDULED")}</span>
           <span><span className="sw" style={{ background: "#f59e0b" }}></span> {t("status.IN_PROGRESS")}</span>
           <span><span className="sw" style={{ background: "#10b981" }}></span> {t("status.COMPLETED")}</span>
+          <span><span className="sw" style={{ background: "#ef4444" }}></span> {t("status.CANCELLED")}</span>
           {onReschedule && (
             <span className="text-faint">
               <i className="bi bi-arrows-move"></i>{" "}

@@ -532,6 +532,7 @@ h1, h2, h3, h4, h5, h6 {
 .status-scheduled { background: #eaf1ff; color: #2563eb; }
 .status-in_progress { background: #fff4e0; color: #b45309; }
 .status-completed { background: #e7f8f0; color: #047857; }
+.status-cancelled { background: #fdeaea; color: #b91c1c; }
 
 /* ============================================================
    Tables

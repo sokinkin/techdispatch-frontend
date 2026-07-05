@@ -12,6 +12,7 @@ import {
   getVisitsByCustomer,
   rescheduleVisit,
   updateCustomer,
+  updateVisitStatus,
   addLocation,
 } from "../../api/api";
 import { getAuth } from "../../auth";
@@ -62,6 +63,16 @@ const CustomerDashboard = () => {
   const handleReschedule = async (id, newDate) => {
     await rescheduleVisit(id, newDate);
     loadVisits();
+  };
+
+  // Cancel a still-scheduled visit from the list, then refresh.
+  const handleCancel = async (id) => {
+    try {
+      await updateVisitStatus(id, "CANCELLED");
+      loadVisits();
+    } catch (e) {
+      console.log("Error cancelling visit: " + e);
+    }
   };
 
   // Save profile changes from the Settings screen, then refresh the customer.
@@ -118,7 +129,9 @@ const CustomerDashboard = () => {
         </header>
 
         <div className="content">
-          {activeView === "list" && <VisitTable visits={visits} onEdit={setEditingVisit} />}
+          {activeView === "list" && (
+            <VisitTable visits={visits} onEdit={setEditingVisit} onCancel={handleCancel} />
+          )}
           {activeView === "statistics" && <StatsPanel visits={visits} />}
           {activeView === "calendar" && (
             <Calendar visits={visits} onReschedule={handleReschedule} onEdit={setEditingVisit} />
